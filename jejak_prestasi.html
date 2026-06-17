@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jejak Prestasi - Portal Informasi Nilai Siswa</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased">
+
+    <!-- HEADER / NAVIGATION -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-tr from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center text-white shadow-md shadow-blue-200">
+                    <i class="ph-bold ph-graduation-cap text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-base sm:text-lg bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">JEJAK PRESTASI</h1>
+                    <p class="text-[10px] text-slate-400 font-medium tracking-wider uppercase">Portal Informasi Nilai</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <!-- Status Mode Database -->
+                <div id="db-status-badge" class="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold">
+                    <!-- Dinamis via JS -->
+                </div>
+                <div id="nav-actions">
+                    <!-- Dynamic based on view -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- SECTION 1: LANDING / LOGIN -->
+        <section id="view-landing" class="hidden max-w-md mx-auto my-8">
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-100 p-8 text-center relative overflow-hidden">
+                <div class="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500"></div>
+                
+                <h2 class="text-2xl font-extrabold text-slate-800 mb-2">Selamat Datang</h2>
+                <p class="text-sm text-slate-500 mb-8">Silakan masuk menggunakan data siswa Anda untuk melihat hasil belajar.</p>
+                
+                <form id="login-form" onsubmit="app.handleLogin(event)" class="space-y-4 text-left">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">NISN Siswa</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                                <i class="ph ph-identification-card text-lg"></i>
+                            </span>
+                            <input type="text" id="login-nisn" required class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all" placeholder="Contoh: 0011223344">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Tanggal Lahir / Password</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                                <i class="ph ph-calendar-blank text-lg"></i>
+                            </span>
+                            <input type="text" id="login-dob" required class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 focus:bg-white outline-none transition-all" placeholder="Format: DD/MM/YYYY (Contoh: 12/05/2008)">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-lg shadow-blue-100 hover:shadow-blue-200 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                        <i class="ph-bold ph-sign-in"></i> Lihat Nilai
+                    </button>
+                </form>
+
+                <div class="mt-8 pt-6 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-xs text-slate-400">Khusus Operator Sekolah</span>
+                    <button onclick="app.navigate('admin-login')" class="text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors flex items-center gap-1">
+                        <i class="ph ph-shield-check text-base"></i> Area Admin
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: ADMIN LOGIN -->
+        <section id="view-admin-login" class="hidden max-w-md mx-auto my-8">
+            <div class="bg-white rounded-3xl shadow-xl border border-slate-100 p-8 text-center relative overflow-hidden">
+                <div class="absolute top-0 inset-x-0 h-2 bg-gradient-to-r from-slate-700 via-slate-800 to-slate-900"></div>
+                
+                <h2 class="text-2xl font-extrabold text-slate-800 mb-2">Login Operator</h2>
+                <p class="text-sm text-slate-500 mb-8">Gunakan kata sandi admin untuk mengelola database nilai.</p>
+                
+                <form id="admin-login-form" onsubmit="app.handleAdminLogin(event)" class="space-y-4 text-left">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Username</label>
+                        <div class="relative mb-3">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                                <i class="ph ph-user text-lg"></i>
+                            </span>
+                            <input type="text" id="admin-user-input" required class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-slate-800 focus:bg-white outline-none transition-all" placeholder="Username Admin">
+                        </div>
+                        
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Password Admin</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                                <i class="ph ph-key text-lg"></i>
+                            </span>
+                            <input type="password" id="admin-password" required class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-slate-800 focus:bg-white outline-none transition-all" placeholder="Password Admin">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-xl shadow-lg shadow-slate-100 hover:shadow-slate-200 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                        <i class="ph-bold ph-lock-key"></i> Masuk sebagai Admin
+                    </button>
+                </form>
+
+                <div class="mt-6">
+                    <button onclick="app.navigate('landing')" class="text-xs text-slate-500 hover:text-slate-800 transition-colors flex items-center gap-1 mx-auto">
+                        <i class="ph ph-arrow-left"></i> Kembali ke Portal Siswa
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: STUDENT DASHBOARD -->
+        <section id="view-student" class="hidden space-y-6">
+            <!-- Student Header Info Card -->
+            <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-indigo-700 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden">
+                <div class="absolute -right-16 -bottom-16 w-64 h-64 bg-white/5 rounded-full pointer-events-none"></div>
+                <div class="absolute -left-16 -top-16 w-48 h-48 bg-white/5 rounded-full pointer-events-none"></div>
+                
+                <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div class="space-y-2">
+                        <span class="px-3 py-1 bg-white/15 text-white/90 text-xs font-semibold tracking-wider uppercase rounded-full">Siswa Terverifikasi</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold" id="stu-info-name">-</h2>
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-blue-100">
+                            <span class="flex items-center gap-1"><i class="ph ph-identification-card"></i> NISN: <strong id="stu-info-nisn" class="text-white">-</strong></span>
+                            <span class="hidden sm:inline text-white/30">•</span>
+                            <span class="flex items-center gap-1"><i class="ph ph-users"></i> Kelas: <strong id="stu-info-kelas" class="text-white">-</strong></span>
+                        </div>
+                    </div>
+                    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/10 self-start md:self-center">
+                        <p class="text-xs text-blue-200 uppercase font-bold tracking-wider">Tahun Pelajaran</p>
+                        <p class="text-lg font-extrabold" id="stu-info-year">-</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Announcement Card -->
+            <div class="bg-amber-50 border border-amber-200/60 rounded-2xl p-5 flex gap-4 items-start shadow-sm" id="announcement-banner">
+                <div class="w-10 h-10 bg-amber-100 text-amber-700 rounded-xl flex items-center justify-center flex-shrink-0">
+                    <i class="ph-bold ph-megaphone text-xl"></i>
+                </div>
+                <div class="space-y-1 flex-grow">
+                    <h4 class="font-bold text-amber-900 text-sm">Pengumuman & Kebijakan Keamanan</h4>
+                    <p class="text-xs sm:text-sm text-amber-800/90 leading-relaxed" id="stu-announcement-text">Memuat informasi aturan dokumen...</p>
+                </div>
+            </div>
+
+            <!-- Grade Report Section -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-extrabold text-lg text-slate-800 flex items-center gap-2">
+                        <i class="ph-bold ph-notebook text-blue-600"></i> Dokumen Laporan Hasil Belajar (Rapor)
+                    </h3>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Semester 1 Card -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col items-center justify-center text-center relative overflow-hidden min-h-[250px]">
+                        <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mb-4">
+                            <i class="ph ph-file-text text-3xl"></i>
+                        </div>
+                        <h4 class="font-bold text-lg text-slate-800 mb-1">Semester Ganjil (1)</h4>
+                        <p class="text-sm text-slate-400 mb-6 font-medium" id="stu-sem1-status">Status: Belum Diunggah</p>
+                        
+                        <div id="btn-container-sem1" class="w-full flex flex-col gap-2 px-4">
+                            <!-- Buttons injected dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Semester 2 Card -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col items-center justify-center text-center relative overflow-hidden min-h-[250px]">
+                        <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mb-4">
+                            <i class="ph ph-file-text text-3xl"></i>
+                        </div>
+                        <h4 class="font-bold text-lg text-slate-800 mb-1">Semester Genap (2)</h4>
+                        <p class="text-sm text-slate-400 mb-6 font-medium" id="stu-sem2-status">Status: Belum Diunggah</p>
+                        
+                        <div id="btn-container-sem2" class="w-full flex flex-col gap-2 px-4">
+                            <!-- Buttons injected dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: ADMIN DASHBOARD -->
+        <section id="view-admin" class="hidden space-y-6">
+            <!-- Admin Header Summary -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-800">Panel Operator Utama</h2>
+                    <p class="text-sm text-slate-500">Kelola informasi siswa, unggah berkas rapor, dan perbarui pengumuman.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="app.openModal('modal-cloud-setup')" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl text-sm shadow-md shadow-indigo-100 flex items-center gap-2 transition-all">
+                        <i class="ph ph-cloud-arrow-up"></i> Hubungkan Cloud (Firebase)
+                    </button>
+                    <button onclick="app.openModal('modal-announcement')" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-semibold rounded-xl text-sm shadow-md shadow-amber-100 flex items-center gap-2 transition-all">
+                        <i class="ph ph-megaphone"></i> Kelola Pengumuman
+                    </button>
+                    <button onclick="app.openStudentModal()" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-sm shadow-md shadow-blue-100 flex items-center gap-2 transition-all">
+                        <i class="ph ph-plus-circle"></i> Tambah Siswa Baru
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filter & Table Card -->
+            <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                <!-- Search Filter header -->
+                <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50/50">
+                    <h3 class="font-extrabold text-slate-800 flex items-center gap-2">
+                        <i class="ph-bold ph-database text-blue-600"></i> Database Siswa Terdaftar
+                    </h3>
+                    <div class="relative max-w-xs w-full">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                            <i class="ph ph-magnifying-glass"></i>
+                        </span>
+                        <input type="text" id="search-input" oninput="app.renderAdminTable()" class="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Cari Nama / NISN...">
+                    </div>
+                </div>
+
+                <!-- Responsive Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100/50 text-slate-600 text-xs font-bold uppercase tracking-wider border-b border-slate-200">
+                                <th class="p-4 pl-6">Siswa / NISN</th>
+                                <th class="p-4">Kelas / Th Pelajaran</th>
+                                <th class="p-4">Tgl Lahir</th>
+                                <th class="p-4 text-center">Semester 1</th>
+                                <th class="p-4 text-center">Semester 2</th>
+                                <th class="p-4 text-right pr-6">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Table rows injected dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Empty State -->
+                <div id="table-empty-state" class="hidden p-12 text-center text-slate-400 flex flex-col items-center justify-center gap-2">
+                    <i class="ph ph-users-three text-5xl"></i>
+                    <p class="font-bold text-slate-700">Data Siswa Kosong</p>
+                    <p class="text-xs max-w-sm">Gunakan tombol 'Tambah Siswa Baru' untuk mulai menambahkan siswa ke dalam database.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-200 py-6 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-400 space-y-2">
+            <p>&copy; 2026 Portal Jejak Prestasi. Hak Cipta Dilindungi.</p>
+            <p class="font-medium">Dokumen dilindungi enkripsi privasi aman dari penggandaan tak sah.</p>
+        </div>
+    </footer>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- MODAL: CLOUD DATABASE SETUP -->
+    <div id="modal-cloud-setup" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg mx-4 overflow-hidden transform scale-95 transition-transform duration-300" id="modal-cloud-setup-content">
+            <div class="flex justify-between items-center p-5 border-b border-slate-100 bg-slate-50">
+                <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+                    <i class="ph ph-cloud-check text-blue-600"></i> Sinkronisasi Cloud Database
+                </h3>
+                <button onclick="app.closeModal('modal-cloud-setup')" class="text-slate-400 hover:text-red-500 transition-colors">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Agar data siswa & rapor bisa diakses bersama oleh orang tua dari berbagai perangkat/HP secara online, Anda memerlukan <strong>Firebase Firestore gratis</strong>. Jika kosong, sistem otomatis memakai penyimpanan lokal komputer ini saja.
+                </p>
+                
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs text-slate-700 space-y-2">
+                    <p class="font-bold">Cara mendapatkan config Firebase Gratis:</p>
+                    <ol class="list-decimal pl-4 space-y-1">
+                        <li>Buka <a href="https://console.firebase.google.com" target="_blank" class="text-blue-600 underline">console.firebase.google.com</a></li>
+                        <li>Buat project baru (contoh: <em>JejakPrestasi</em>)</li>
+                        <li>Klik ikon <strong>Web (&lt;/&gt;)</strong> untuk membuat aplikasi web baru.</li>
+                        <li>Salin objek JSON <code class="bg-slate-200 px-1 rounded">firebaseConfig</code> dan tempel di bawah ini.</li>
+                    </ol>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Firebase Config JSON</label>
+                    <textarea id="firebase-config-input" rows="5" class="w-full font-mono text-xs px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500" placeholder='{&#10;  "apiKey": "...",&#10;  "authDomain": "...",&#10;  "projectId": "...",&#10;  "storageBucket": "...",&#10;  "messagingSenderId": "...",&#10;  "appId": "..."&#10;}'></textarea>
+                </div>
+
+                <div class="flex justify-between items-center pt-4 border-t border-slate-100">
+                    <button onclick="app.resetFirebaseConfig()" class="text-xs font-bold text-red-500 hover:text-red-700">Hapus Config & Reset ke Lokal</button>
+                    <div class="flex gap-2">
+                        <button onclick="app.closeModal('modal-cloud-setup')" class="px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">Batal</button>
+                        <button onclick="app.saveFirebaseConfig()" class="px-4 py-2 text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-md transition-colors">Simpan & Aktifkan</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: MANAGE ANNOUNCEMENT -->
+    <div id="modal-announcement" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden transform scale-95 transition-transform duration-300" id="modal-announcement-content">
+            <div class="flex justify-between items-center p-5 border-b border-slate-100 bg-slate-50">
+                <h3 class="font-bold text-lg text-slate-800">Edit Pengumuman / Kebijakan Keamanan</h3>
+                <button onclick="app.closeModal('modal-announcement')" class="text-slate-400 hover:text-red-500 transition-colors">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Teks Pengumuman</label>
+                    <textarea id="announcement-input" rows="4" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none focus:bg-white resize-none" placeholder="Masukkan pengumuman penting untuk orang tua murid..."></textarea>
+                </div>
+                <div class="flex justify-end gap-3">
+                    <button onclick="app.closeModal('modal-announcement')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">Batal</button>
+                    <button onclick="app.saveAnnouncement()" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-md shadow-blue-100 transition-colors">Perbarui Pengumuman</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD/EDIT STUDENT -->
+    <div id="modal-student" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg mx-4 overflow-hidden transform scale-95 transition-transform duration-300" id="modal-student-content">
+            <div class="flex justify-between items-center p-5 border-b border-slate-100 bg-slate-50">
+                <h3 class="font-bold text-lg text-slate-800" id="student-modal-title">Data Siswa Baru</h3>
+                <button onclick="app.closeModal('modal-student')" class="text-slate-400 hover:text-red-500 transition-colors">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+            <form onsubmit="app.saveStudent(event)" class="p-6 space-y-4">
+                <input type="hidden" id="form-stu-id">
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="col-span-1 sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Nama Lengkap Siswa</label>
+                        <input type="text" id="form-stu-name" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Contoh: Ahmad Budi Raharja">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">NISN</label>
+                        <input type="text" id="form-stu-nisn" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Contoh: 0011223344">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Tanggal Lahir / Password</label>
+                        <input type="text" id="form-stu-dob" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Format: DD/MM/YYYY">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Kelas</label>
+                        <input type="text" id="form-stu-kelas" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Contoh: X MIPA 1">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Tahun Pelajaran</label>
+                        <input type="text" id="form-stu-year" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Contoh: 2025/2026">
+                    </div>
+                </div>
+
+                <div class="mt-6 flex justify-end gap-3 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="app.closeModal('modal-student')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">Batal</button>
+                    <button type="submit" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-md transition-colors">Simpan Data Siswa</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: UPLOAD GRADES / GOOGLE DRIVE LINK -->
+    <div id="modal-upload" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4 overflow-hidden transform scale-95 transition-transform duration-300" id="modal-upload-content">
+            <div class="flex justify-between items-center p-5 border-b border-slate-100 bg-slate-50">
+                <h3 class="font-bold text-lg text-slate-800">Dokumen Rapor: <span id="upload-stu-name" class="text-blue-600"></span></h3>
+                <button onclick="app.closeModal('modal-upload')" class="text-slate-400 hover:text-red-500 transition-colors">
+                    <i class="ph ph-x text-xl"></i>
+                </button>
+            </div>
+            <div class="p-6 max-h-[80vh] overflow-y-auto space-y-6">
+                <p class="text-xs text-slate-500">Pilih berkas gambar rapor (JPG/PNG) untuk ditampilkan langsung di portal, ATAU tempelkan tautan folder Google Drive untuk dibuka secara manual oleh wali murid.</p>
+                
+                <!-- Semester 1 Upload -->
+                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-extrabold text-slate-700">Semester Ganjil (1)</span>
+                        <button id="btn-del-sem1" onclick="app.clearFile(1)" class="hidden text-xs font-bold text-red-500 hover:text-red-700"><i class="ph ph-trash"></i> Hapus File</button>
+                    </div>
+                    
+                    <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center hover:bg-slate-100 transition-colors relative bg-white">
+                        <input type="file" id="file-sem1" accept="image/png, image/jpeg, image/jpg" onchange="app.handleFileUpload(event, 1)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                        <i class="ph ph-upload-simple text-2xl text-slate-400 mb-2"></i>
+                        <p class="text-xs font-bold text-slate-700">Pilih/Unggah Gambar Rapor</p>
+                        <p class="text-[11px] text-slate-400 mt-1" id="label-sem1">Belum ada file diunggah</p>
+                    </div>
+
+                    <div class="flex flex-col gap-1">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Atau Tempel Tautan Google Drive</label>
+                        <input type="url" id="link-sem1" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="https://drive.google.com/drive/folders/...">
+                    </div>
+                </div>
+
+                <!-- Semester 2 Upload -->
+                <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm font-extrabold text-slate-700">Semester Genap (2)</span>
+                        <button id="btn-del-sem2" onclick="app.clearFile(2)" class="hidden text-xs font-bold text-red-500 hover:text-red-700"><i class="ph ph-trash"></i> Hapus File</button>
+                    </div>
+                    
+                    <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center hover:bg-slate-100 transition-colors relative bg-white">
+                        <input type="file" id="file-sem2" accept="image/png, image/jpeg, image/jpg" onchange="app.handleFileUpload(event, 2)" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                        <i class="ph ph-upload-simple text-2xl text-slate-400 mb-2"></i>
+                        <p class="text-xs font-bold text-slate-700">Pilih/Unggah Gambar Rapor</p>
+                        <p class="text-[11px] text-slate-400 mt-1" id="label-sem2">Belum ada file diunggah</p>
+                    </div>
+
+                    <div class="flex flex-col gap-1">
+                        <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Atau Tempel Tautan Google Drive</label>
+                        <input type="url" id="link-sem2" class="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="https://drive.google.com/drive/folders/...">
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-4 border-t border-slate-100">
+                    <button onclick="app.closeModal('modal-upload')" class="px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">Batal</button>
+                    <button onclick="app.saveUploads()" class="px-4 py-2 text-sm font-medium text-white bg-slate-800 hover:bg-slate-900 rounded-lg shadow-md transition-colors">Simpan Dokumen</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: SECURE DOCK VIEWER -->
+    <div id="modal-viewer" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md hidden opacity-0 transition-opacity duration-300">
+        <div class="w-full max-w-4xl mx-4 flex flex-col h-[90vh] bg-white rounded-3xl overflow-hidden shadow-2xl transform scale-95 transition-transform duration-300" id="modal-viewer-content">
+            <div class="flex justify-between items-center p-5 bg-slate-900 text-white">
+                <div>
+                    <h3 class="font-bold text-sm sm:text-base" id="viewer-title">Pratinjau Dokumen Rapor</h3>
+                    <p class="text-[11px] text-slate-400 font-medium">Sistem Penampil Rapor Aman</p>
+                </div>
+                <button onclick="app.closeModal('modal-viewer')" class="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-slate-300 hover:text-white transition-colors">
+                    <i class="ph ph-x text-lg"></i>
+                </button>
+            </div>
+            
+            <!-- Secure Area wrapper -->
+            <div class="flex-grow bg-slate-100 overflow-auto flex items-center justify-center p-4 relative select-none" oncontextmenu="return false;">
+                <!-- Anti-Save Watermark Layers -->
+                <div class="absolute inset-0 pointer-events-none flex flex-wrap gap-8 justify-around items-center opacity-[0.06] select-none text-slate-900 font-extrabold text-sm sm:text-xl uppercase tracking-widest leading-loose">
+                    <span>DOKUMEN RAHASIA – JEJAK PRESTASI</span>
+                    <span>DOKUMEN RAHASIA – JEJAK PRESTASI</span>
+                    <span>DOKUMEN RAHASIA – JEJAK PRESTASI</span>
+                    <span>DOKUMEN RAHASIA – JEJAK PRESTASI</span>
+                    <span>DOKUMEN RAHASIA – JEJAK PRESTASI</span>
+                    <span>DOKUMEN RAHASIA – JEJAK PRESTASI</span>
+                    <span>DOKUMEN RAHASIA – JEJAK PRESTASI</span>
+                    <span>DOKUMEN RAHASIA – JEJAK PRESTASI</span>
+                </div>
+                
+                <!-- Rapor Image Source -->
+                <img id="viewer-img" src="" alt="Pratinjau Rapor" class="max-h-full max-w-full object-contain shadow-md rounded-lg border border-slate-200" pointer-events="none">
+            </div>
+            
+            <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-between items-center text-xs text-slate-500">
+                <span>Pelindung Tangkapan Layar Aktif</span>
+                <span class="font-mono" id="viewer-watermark">Aplikasi Jejak Prestasi</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- FIREBASE AND CORE APP SCRIPT MODULE -->
+    <script type="module">
+        
+        // SDK Loader module
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Dynamic State Configuration Variables
+        const defaultAppId = 'jejak-prestasi-v2';
+        
+        // Helper to check for platform-specific keys safely without crash
+        let rawFirebaseConfig = null;
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+            rawFirebaseConfig = __firebase_config;
+        } else {
+            // Check in local storage
+            rawFirebaseConfig = localStorage.getItem('jp_custom_firebase_config');
+        }
+
+        const app = {
+            state: {
+                dbMode: 'local', // 'local' | 'firebase'
+                students: [],
+                currentUser: null,
+                uploadTargetId: null,
+                isAdmin: false,
+                announcement: "Dokumen ini merupakan data pribadi peserta didik. Dilarang menggandakan, mengunduh, menyebarluaskan, atau menggunakan dokumen tanpa izin resmi dari sekolah.",
+                tempFiles: {
+                    sem1: null,
+                    sem2: null
+                }
+            },
+
+            // Bootstrapping
+            async init() {
+                this.setupSecurityBlockers();
+
+                // Load Announcement & Local Database State initially
+                this.loadLocalData();
+
+                // Try to initialize Firebase if config is available
+                if (rawFirebaseConfig) {
+                    try {
+                        const parsedConfig = typeof rawFirebaseConfig === 'string' ? JSON.parse(rawFirebaseConfig) : rawFirebaseConfig;
+                        const firebaseApp = initializeApp(parsedConfig);
+                        const auth = getAuth(firebaseApp);
+                        const db = getFirestore(firebaseApp);
+
+                        await signInAnonymously(auth);
+
+                        this.state.dbMode = 'firebase';
+                        this.setupDatabaseSync(db);
+                        this.showToast('Koneksi Cloud', 'Sinkronisasi awan aktif & online.', 'success');
+                    } catch (e) {
+                        console.error("Firebase startup error, falling back to local:", e);
+                        this.state.dbMode = 'local';
+                        this.showToast('Gagal Koneksi Cloud', 'Berjalan dalam mode luring/lokal.', 'info');
+                    }
+                } else {
+                    this.state.dbMode = 'local';
+                    this.showToast('Sistem Siap', 'Mode demo berjalan lokal. Konfigurasi Firebase untuk rilis online.', 'info');
+                }
+
+                this.updateModeUI();
+                this.navigate('landing');
+            },
+
+            // Safe Security Policy implementation
+            setupSecurityBlockers() {
+                // Disable Right-Click
+                document.addEventListener('contextmenu', event => {
+                    if (this.state.currentUser) {
+                        event.preventDefault();
+                        this.showToast('Keamanan', 'Penyalinan berkas dilarang keras demi kerahasiaan nilai.', 'error');
+                    }
+                });
+
+                // Keyboard Shortcuts Blocker (Ctrl+S, Ctrl+P, dsb)
+                document.addEventListener('keydown', event => {
+                    if (this.state.currentUser) {
+                        if ((event.ctrlKey && event.key === 'p') || (event.ctrlKey && event.key === 's')) {
+                            event.preventDefault();
+                            this.showToast('Keamanan', 'Penyimpanan & Pencetakan dokumen dilarang.', 'error');
+                        }
+                    }
+                });
+            },
+
+            // LocalStorage Database Fallback Implementation
+            loadLocalData() {
+                const storedStudents = localStorage.getItem('jp_local_students');
+                const storedAnnouncement = localStorage.getItem('jp_local_announcement');
+
+                if (storedStudents) {
+                    this.state.students = JSON.parse(storedStudents);
+                } else {
+                    // Seed initial data so it's not totally empty on first visit
+                    this.state.students = [
+                        { id: "s1", name: "Ahmad Budi Raharja", nisn: "0011223344", dob: "12/05/2008", kelas: "XI MIPA 1", year: "2025/2026", sem1: "", sem2: "", sem1_link: "", sem2_link: "" },
+                        { id: "s2", name: "Siti Nurhaliza", nisn: "1122334455", dob: "20/10/2008", kelas: "XI MIPA 2", year: "2025/2026", sem1: "", sem2: "", sem1_link: "", sem2_link: "" }
+                    ];
+                    localStorage.setItem('jp_local_students', JSON.stringify(this.state.students));
+                }
+
+                if (storedAnnouncement) {
+                    this.state.announcement = storedAnnouncement;
+                }
+            },
+
+            saveLocalData() {
+                localStorage.setItem('jp_local_students', JSON.stringify(this.state.students));
+                localStorage.setItem('jp_local_announcement', this.state.announcement);
+            },
+
+            // UI Mode Indicator Updater
+            updateModeUI() {
+                const badge = document.getElementById('db-status-badge');
+                if (!badge) return;
+
+                if (this.state.dbMode === 'firebase') {
+                    badge.className = "flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200 shadow-sm";
+                    badge.innerHTML = `<i class="ph-bold ph-cloud-check text-base"></i> Database: Online`;
+                } else {
+                    badge.className = "flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 border border-amber-200 shadow-sm cursor-pointer hover:bg-amber-200 transition-colors";
+                    badge.innerHTML = `<i class="ph-bold ph-floppy-disk text-base"></i> Mode Demo (HP ini saja)`;
+                    badge.title = "Klik untuk menghubungkan ke database cloud online.";
+                    badge.onclick = () => {
+                        this.navigate('landing');
+                        this.navigate('admin-login');
+                    };
+                }
+                badge.classList.remove('hidden');
+            },
+
+            // Active Sync listener for Cloud Deployment
+            setupDatabaseSync(db) {
+                const appId = typeof __app_id !== 'undefined' ? __app_id : defaultAppId;
+                const studentsColl = collection(db, 'artifacts', appId, 'public', 'data', 'students');
+                const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'announcement');
+
+                // Sync Config
+                onSnapshot(configDocRef, (snap) => {
+                    if (snap.exists()) {
+                        this.state.announcement = snap.data().text || this.state.announcement;
+                    } else {
+                        setDoc(configDocRef, { text: this.state.announcement });
+                    }
+                    const banner = document.getElementById('stu-announcement-text');
+                    if (banner) banner.innerText = this.state.announcement;
+                });
+
+                // Sync Students
+                onSnapshot(studentsColl, (snap) => {
+                    const cloudList = [];
+                    snap.forEach(d => {
+                        cloudList.push({ id: d.id, ...d.data() });
+                    });
+                    this.state.students = cloudList;
+                    
+                    this.renderAdminTable();
+                    if (this.state.currentUser) {
+                        const syncUser = this.state.students.find(s => s.nisn === this.state.currentUser.nisn);
+                        if (syncUser) {
+                            this.state.currentUser = syncUser;
+                            this.renderStudentDashboard();
+                        }
+                    }
+                });
+            },
+
+            navigate(view) {
+                document.querySelectorAll('main > section').forEach(el => el.classList.add('hidden'));
+                
+                const activeView = document.getElementById(`view-${view}`);
+                if (activeView) activeView.classList.remove('hidden');
+
+                this.renderNavActions(view);
+
+                if (view === 'student') this.renderStudentDashboard();
+                if (view === 'admin') this.renderAdminTable();
+            },
+
+            renderNavActions(currentView) {
+                const container = document.getElementById('nav-actions');
+                container.innerHTML = '';
+
+                if (currentView === 'student') {
+                    container.innerHTML = `
+                        <button onclick="app.logout()" class="px-3.5 py-1.5 border border-slate-300 text-slate-600 hover:text-red-500 hover:border-red-200 rounded-xl text-sm font-bold flex items-center gap-1 transition-all">
+                            <i class="ph ph-sign-out"></i> Keluar
+                        </button>
+                    `;
+                } else if (currentView === 'admin') {
+                    container.innerHTML = `
+                        <button onclick="app.logout()" class="px-3.5 py-1.5 border border-slate-300 text-slate-600 hover:text-red-500 hover:border-red-200 rounded-xl text-sm font-bold flex items-center gap-1 transition-all">
+                            <i class="ph ph-sign-out"></i> Keluar
+                        </button>
+                    `;
+                }
+            },
+
+            // Authentication Engines
+            handleLogin(event) {
+                event.preventDefault();
+                const nisn = document.getElementById('login-nisn').value.trim();
+                const dob = document.getElementById('login-dob').value.trim();
+
+                const student = this.state.students.find(s => s.nisn === nisn && s.dob === dob);
+
+                if (student) {
+                    this.state.currentUser = student;
+                    this.state.isAdmin = false;
+                    this.showToast('Berhasil Masuk', `Hasil belajar milik ${student.name} ditemukan.`, 'success');
+                    this.navigate('student');
+                } else {
+                    this.showToast('Tidak Cocok', 'Data NISN atau Tanggal Lahir salah.', 'error');
+                }
+            },
+
+            handleAdminLogin(event) {
+                event.preventDefault();
+                const user = document.getElementById('admin-user-input').value.trim();
+                const pass = document.getElementById('admin-password').value;
+
+                if (user === 'admin' && pass === 'admin') {
+                    this.state.isAdmin = true;
+                    this.state.currentUser = null;
+                    this.showToast('Akses Diberikan', 'Selamat datang di panel operator operator.', 'success');
+                    this.navigate('admin');
+                } else {
+                    this.showToast('Gagal Masuk', 'Kredensial operator salah.', 'error');
+                }
+                document.getElementById('admin-password').value = '';
+            },
+
+            logout() {
+                this.state.currentUser = null;
+                this.state.isAdmin = false;
+                this.navigate('landing');
+                this.showToast('Keluar', 'Sesi Anda berhasil diakhiri.', 'info');
+            },
+
+            // Dynamic Table Rendering logic
+            renderAdminTable() {
+                const tbody = document.getElementById('admin-table-body');
+                const empty = document.getElementById('table-empty-state');
+                const filter = document.getElementById('search-input')?.value.toLowerCase() || '';
+
+                tbody.innerHTML = '';
+
+                const list = this.state.students.filter(s => 
+                    s.name.toLowerCase().includes(filter) || s.nisn.includes(filter)
+                );
+
+                if (list.length === 0) {
+                    empty.classList.remove('hidden');
+                    return;
+                } else {
+                    empty.classList.add('hidden');
+                }
+
+                list.forEach(s => {
+                    const row = document.createElement('tr');
+                    row.className = 'hover:bg-slate-50 transition-all';
+
+                    const bSem1 = (s.sem1 || s.sem1_link)
+                        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 bg-green-50 text-green-700 text-xs font-bold rounded-lg border border-green-200">Ada</span>`
+                        : `<span class="inline-flex items-center gap-1 px-2 py-0.5 bg-slate-100 text-slate-500 text-xs font-medium rounded-lg border border-slate-200">Kosong</span>`;
+
+                    const bSem2 = (s.sem2 || s.sem2_link)
+                        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 bg-green-50 text-green-700 text-xs font-bold rounded-lg border border-green-200">Ada</span>`
+                        : `<span class="inline-flex items-center gap-1 px-2 py-0.5 bg-slate-100 text-slate-500 text-xs font-medium rounded-lg border border-slate-200">Kosong</span>`;
+
+                    row.innerHTML = `
+                        <td class="p-4 pl-6">
+                            <div class="font-bold text-slate-800">${s.name}</div>
+                            <div class="text-xs text-slate-400 font-mono">NISN: ${s.nisn}</div>
+                        </td>
+                        <td class="p-4">
+                            <div class="font-semibold text-slate-700">${s.kelas}</div>
+                            <div class="text-[11px] text-slate-400">${s.year}</div>
+                        </td>
+                        <td class="p-4 font-medium text-slate-600">${s.dob}</td>
+                        <td class="p-4 text-center">${bSem1}</td>
+                        <td class="p-4 text-center">${bSem2}</td>
+                        <td class="p-4 text-right pr-6">
+                            <div class="flex items-center justify-end gap-1.5">
+                                <button onclick="app.openUploadModal('${s.id}')" class="p-2 text-blue-600 hover:bg-blue-50 rounded-xl transition-all" title="Upload Dokumen">
+                                    <i class="ph-bold ph-upload-simple text-lg"></i>
+                                </button>
+                                <button onclick="app.openStudentModal('${s.id}')" class="p-2 text-slate-600 hover:bg-slate-100 rounded-xl transition-all" title="Edit Siswa">
+                                    <i class="ph-bold ph-pencil-simple text-lg"></i>
+                                </button>
+                                <button onclick="app.deleteStudent('${s.id}', '${s.name}')" class="p-2 text-red-500 hover:bg-red-50 rounded-xl transition-all" title="Hapus Siswa">
+                                    <i class="ph-bold ph-trash text-lg"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            },
+
+            // Modal Triggers
+            openModal(id) {
+                const modal = document.getElementById(id);
+                const block = document.getElementById(`${id}-content`);
+                
+                // If it is custom firebase config modal, pre-populate if saved
+                if (id === 'modal-cloud-setup') {
+                    document.getElementById('firebase-config-input').value = localStorage.getItem('jp_custom_firebase_config') || '';
+                }
+
+                modal.classList.remove('hidden');
+                setTimeout(() => {
+                    modal.classList.remove('opacity-0');
+                    if (block) block.classList.remove('scale-95');
+                }, 10);
+            },
+
+            closeModal(id) {
+                const modal = document.getElementById(id);
+                const block = document.getElementById(`${id}-content`);
+                
+                modal.classList.add('opacity-0');
+                if (block) block.classList.add('scale-95');
+                setTimeout(() => {
+                    modal.classList.add('hidden');
+                }, 300);
+            },
+
+            // Firebase Config Handlers
+            saveFirebaseConfig() {
+                const val = document.getElementById('firebase-config-input').value.trim();
+                if (!val) {
+                    this.showToast('Gagal', 'Teks konfigurasi tidak boleh kosong.', 'error');
+                    return;
+                }
+
+                try {
+                    // Try parsing JSON to ensure it is valid
+                    JSON.parse(val);
+                    localStorage.setItem('jp_custom_firebase_config', val);
+                    this.showToast('Sukses', 'Config tersimpan. Silakan Muat Ulang (Refresh) halaman untuk menghubungkan ke database cloud.', 'success');
+                    this.closeModal('modal-cloud-setup');
+                    
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 2000);
+                } catch (e) {
+                    this.showToast('Format Salah', 'Data yang dimasukkan bukan objek JSON konfigurasi valid.', 'error');
+                }
+            },
+
+            resetFirebaseConfig() {
+                localStorage.removeItem('jp_custom_firebase_config');
+                this.showToast('Reset', 'Konfigurasi cloud dihapus. Membuka mode demo lokal kembali...', 'info');
+                this.closeModal('modal-cloud-setup');
+                
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1500);
+            },
+
+            openStudentModal(id = null) {
+                const title = document.getElementById('student-modal-title');
+                const fId = document.getElementById('form-stu-id');
+                const fName = document.getElementById('form-stu-name');
+                const fNisn = document.getElementById('form-stu-nisn');
+                const fDob = document.getElementById('form-stu-dob');
+                const fKelas = document.getElementById('form-stu-kelas');
+                const fYear = document.getElementById('form-stu-year');
+
+                if (id) {
+                    title.innerText = "Edit Biodata Siswa";
+                    const s = this.state.students.find(x => x.id === id);
+                    if (s) {
+                        fId.value = s.id;
+                        fName.value = s.name;
+                        fNisn.value = s.nisn;
+                        fDob.value = s.dob;
+                        fKelas.value = s.kelas;
+                        fYear.value = s.year;
+                    }
+                } else {
+                    title.innerText = "Tambah Siswa Baru";
+                    fId.value = '';
+                    fName.value = '';
+                    fNisn.value = '';
+                    fDob.value = '';
+                    fKelas.value = '';
+                    fYear.value = '2025/2026';
+                }
+
+                this.openModal('modal-student');
+            },
+
+            async saveStudent(event) {
+                event.preventDefault();
+                const id = document.getElementById('form-stu-id').value;
+                const stuData = {
+                    name: document.getElementById('form-stu-name').value.trim(),
+                    nisn: document.getElementById('form-stu-nisn').value.trim(),
+                    dob: document.getElementById('form-stu-dob').value.trim(),
+                    kelas: document.getElementById('form-stu-kelas').value.trim(),
+                    year: document.getElementById('form-stu-year').value.trim()
+                };
+
+                this.showToast('Proses', 'Menyimpan data siswa...', 'info');
+
+                try {
+                    if (this.state.dbMode === 'firebase') {
+                        const appId = typeof __app_id !== 'undefined' ? __app_id : defaultAppId;
+                        const db = getFirestore();
+                        if (id) {
+                            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'students', id), stuData);
+                        } else {
+                            const newRef = doc(collection(db, 'artifacts', appId, 'public', 'data', 'students'));
+                            await setDoc(newRef, { ...stuData, sem1: "", sem2: "", sem1_link: "", sem2_link: "" });
+                        }
+                    } else {
+                        // Local Mode
+                        if (id) {
+                            const idx = this.state.students.findIndex(x => x.id === id);
+                            if (idx !== -1) this.state.students[idx] = { ...this.state.students[idx], ...stuData };
+                        } else {
+                            const genId = 's_' + Date.now();
+                            this.state.students.push({ id: genId, ...stuData, sem1: "", sem2: "", sem1_link: "", sem2_link: "" });
+                        }
+                        this.saveLocalData();
+                        this.renderAdminTable();
+                    }
+                    this.showToast('Berhasil', 'Data siswa berhasil disimpan.', 'success');
+                    this.closeModal('modal-student');
+                } catch (err) {
+                    console.error(err);
+                    this.showToast('Gagal', 'Terjadi gangguan penyimpanan database.', 'error');
+                }
+            },
+
+            async deleteStudent(id, name) {
+                if (confirm(`Hapus data ${name}? Tindakan ini permanen.`)) {
+                    this.showToast('Hapus', 'Mengosongkan database...', 'info');
+                    try {
+                        if (this.state.dbMode === 'firebase') {
+                            const appId = typeof __app_id !== 'undefined' ? __app_id : defaultAppId;
+                            const db = getFirestore();
+                            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'students', id));
+                        } else {
+                            this.state.students = this.state.students.filter(x => x.id !== id);
+                            this.saveLocalData();
+                            this.renderAdminTable();
+                        }
+                        this.showToast('Berhasil', 'Siswa terhapus dari server.', 'success');
+                    } catch (err) {
+                        this.showToast('Gagal', 'Gagal memproses penghapusan.', 'error');
+                    }
+                }
+            },
+
+            openUploadModal(id) {
+                const s = this.state.students.find(x => x.id === id);
+                if (!s) return;
+
+                this.state.uploadTargetId = id;
+                document.getElementById('upload-stu-name').innerText = s.name;
+                
+                document.getElementById('label-sem1').innerText = s.sem1 ? 'Gambar ada di sistem' : 'Belum ada gambar';
+                document.getElementById('label-sem2').innerText = s.sem2 ? 'Gambar ada di sistem' : 'Belum ada gambar';
+                
+                document.getElementById('link-sem1').value = s.sem1_link || '';
+                document.getElementById('link-sem2').value = s.sem2_link || '';
+
+                document.getElementById('btn-del-sem1').style.display = s.sem1 ? 'inline-block' : 'none';
+                document.getElementById('btn-del-sem2').style.display = s.sem2 ? 'inline-block' : 'none';
+
+                this.state.tempFiles.sem1 = s.sem1 || "";
+                this.state.tempFiles.sem2 = s.sem2 || "";
+
+                document.getElementById('file-sem1').value = '';
+                document.getElementById('file-sem2').value = '';
+
+                this.openModal('modal-upload');
+            },
+
+            // Compression algorithm to fit Firestore JSON limit
+            handleFileUpload(event, semester) {
+                const file = event.target.files[0];
+                if (!file) return;
+
+                const label = document.getElementById(`label-sem${semester}`);
+                label.innerText = "Memproses berkas gambar...";
+
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let w = img.width;
+                        let h = img.height;
+
+                        const max_limit = 900;
+                        if (w > max_limit) {
+                            h = Math.round((h * max_limit) / w);
+                            w = max_limit;
+                        }
+
+                        canvas.width = w;
+                        canvas.height = h;
+
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+
+                        const compressed = canvas.toDataURL('image/jpeg', 0.6);
+                        this.state.tempFiles[`sem${semester}`] = compressed;
+                        
+                        label.innerText = `Gambar siap (${(compressed.length/1024).toFixed(0)} KB)`;
+                        document.getElementById(`btn-del-sem${semester}`).style.display = 'inline-block';
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            },
+
+            clearFile(semester) {
+                this.state.tempFiles[`sem${semester}`] = "";
+                document.getElementById(`file-sem${semester}`).value = '';
+                document.getElementById(`label-sem${semester}`).innerText = 'Gambar kosong';
+                document.getElementById(`btn-del-sem${semester}`).style.display = 'none';
+            },
+
+            async saveUploads() {
+                const id = this.state.uploadTargetId;
+                const s = this.state.students.find(x => x.id === id);
+                if (!s) return;
+
+                this.showToast('Proses', 'Menyimpan berkas...', 'info');
+
+                try {
+                    const updatePayload = {
+                        sem1: this.state.tempFiles.sem1 || "",
+                        sem2: this.state.tempFiles.sem2 || "",
+                        sem1_link: document.getElementById('link-sem1').value.trim(),
+                        sem2_link: document.getElementById('link-sem2').value.trim()
+                    };
+
+                    if (this.state.dbMode === 'firebase') {
+                        const appId = typeof __app_id !== 'undefined' ? __app_id : defaultAppId;
+                        const db = getFirestore();
+                        await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'students', id), updatePayload);
+                    } else {
+                        const idx = this.state.students.findIndex(x => x.id === id);
+                        if (idx !== -1) {
+                            this.state.students[idx] = { ...this.state.students[idx], ...updatePayload };
+                        }
+                        this.saveLocalData();
+                        this.renderAdminTable();
+                    }
+
+                    this.showToast('Sukses', 'Berkas & link tersimpan rapi.', 'success');
+                    this.closeModal('modal-upload');
+                } catch (err) {
+                    this.showToast('Gagal', 'Ukuran gambar terlalu besar. Silakan pakai link Google Drive.', 'error');
+                }
+            },
+
+            async saveAnnouncement() {
+                const text = document.getElementById('announcement-input').value.trim();
+                if (!text) return;
+
+                this.showToast('Kirim', 'Memperbarui info...', 'info');
+
+                try {
+                    if (this.state.dbMode === 'firebase') {
+                        const appId = typeof __app_id !== 'undefined' ? __app_id : defaultAppId;
+                        const db = getFirestore();
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'config', 'announcement'), { text });
+                    } else {
+                        this.state.announcement = text;
+                        this.saveLocalData();
+                    }
+                    this.showToast('Sukses', 'Pengumuman / Kebijakan sekolah berhasil diubah.', 'success');
+                    this.closeModal('modal-announcement');
+                } catch (err) {
+                    this.showToast('Gagal', 'Koneksi terganggu.', 'error');
+                }
+            },
+
+            renderStudentDashboard() {
+                const s = this.state.currentUser;
+                if (!s) return;
+
+                document.getElementById('stu-announcement-text').innerText = this.state.announcement;
+                document.getElementById('stu-info-name').innerText = s.name;
+                document.getElementById('stu-info-nisn').innerText = s.nisn;
+                document.getElementById('stu-info-kelas').innerText = s.kelas;
+                document.getElementById('stu-info-year').innerText = s.year;
+
+                // Sem 1
+                const s1Stat = document.getElementById('stu-sem1-status');
+                const btnBox1 = document.getElementById('btn-container-sem1');
+                btnBox1.innerHTML = '';
+
+                if (s.sem1 || s.sem1_link) {
+                    s1Stat.innerText = 'TERSEDIA';
+                    s1Stat.className = "text-xs font-bold text-green-600 mb-6 tracking-wide";
+                    if (s.sem1) {
+                        btnBox1.innerHTML += `
+                            <button onclick="app.openViewer(1)" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-md flex items-center justify-center gap-2">
+                                <i class="ph ph-magnifying-glass"></i> Perbesar (Zoom)
+                            </button>
+                        `;
+                    }
+                    if (s.sem1_link) {
+                        btnBox1.innerHTML += `
+                            <a href="${s.sem1_link}" target="_blank" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-md flex items-center justify-center gap-2">
+                                <i class="ph ph-link-external"></i> Buka Google Drive
+                            </a>
+                        `;
+                    }
+                } else {
+                    s1Stat.innerText = 'BELUM DIUNGGAH';
+                    s1Stat.className = "text-xs font-bold text-slate-400 mb-6 tracking-wide";
+                    btnBox1.innerHTML = '<span class="text-xs text-slate-400">Silakan hubungi wali kelas Anda.</span>';
+                }
+
+                // Sem 2
+                const s2Stat = document.getElementById('stu-sem2-status');
+                const btnBox2 = document.getElementById('btn-container-sem2');
+                btnBox2.innerHTML = '';
+
+                if (s.sem2 || s.sem2_link) {
+                    s2Stat.innerText = 'TERSEDIA';
+                    s2Stat.className = "text-xs font-bold text-green-600 mb-6 tracking-wide";
+                    if (s.sem2) {
+                        btnBox2.innerHTML += `
+                            <button onclick="app.openViewer(2)" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-md flex items-center justify-center gap-2">
+                                <i class="ph ph-magnifying-glass"></i> Perbesar (Zoom)
+                            </button>
+                        `;
+                    }
+                    if (s.sem2_link) {
+                        btnBox2.innerHTML += `
+                            <a href="${s.sem2_link}" target="_blank" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-md flex items-center justify-center gap-2">
+                                <i class="ph ph-link-external"></i> Buka Google Drive
+                            </a>
+                        `;
+                    }
+                } else {
+                    s2Stat.innerText = 'BELUM DIUNGGAH';
+                    s2Stat.className = "text-xs font-bold text-slate-400 mb-6 tracking-wide";
+                    btnBox2.innerHTML = '<span class="text-xs text-slate-400">Silakan hubungi wali kelas Anda.</span>';
+                }
+            },
+
+            openViewer(semester) {
+                const s = this.state.currentUser;
+                if (!s) return;
+
+                const rawSrc = semester === 1 ? s.sem1 : s.sem2;
+                if (!rawSrc) return;
+
+                const img = document.getElementById('viewer-img');
+                img.src = rawSrc;
+
+                document.getElementById('viewer-title').innerText = `Rapor Semester ${semester === 1 ? '1' : '2'} - ${s.name}`;
+                document.getElementById('viewer-watermark').innerText = `${s.name} | JEJAK PRESTASI`;
+
+                this.openModal('modal-viewer');
+            },
+
+            showToast(title, desc, type = 'success') {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                
+                let icon = 'ph-check-circle-bold';
+                let iconColor = 'text-green-500';
+                if (type === 'error') {
+                    icon = 'ph-warning-circle-bold';
+                    iconColor = 'text-red-500';
+                } else if (type === 'info') {
+                    icon = 'ph-info-bold';
+                    iconColor = 'text-blue-500';
+                }
+
+                toast.className = 'p-4 bg-white border border-slate-200 shadow-xl rounded-2xl flex gap-3 items-start pointer-events-auto transform translate-y-2 opacity-0 transition-all duration-300';
+                toast.innerHTML = `
+                    <div class="${iconColor} text-xl mt-0.5"><i class="ph ${icon}"></i></div>
+                    <div class="flex-grow space-y-0.5">
+                        <h4 class="font-extrabold text-xs text-slate-800">${title}</h4>
+                        <p class="text-[11px] text-slate-500 leading-normal">${desc}</p>
+                    </div>
+                `;
+
+                container.appendChild(toast);
+                
+                setTimeout(() => {
+                    toast.classList.remove('translate-y-2', 'opacity-0');
+                }, 10);
+
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-2');
+                    setTimeout(() => {
+                        toast.remove();
+                    }, 300);
+                }, 4000);
+            }
+        };
+
+        window.app = app;
+        window.onload = () => {
+            app.init();
+        };
+    </script>
+</body>
+</html>
